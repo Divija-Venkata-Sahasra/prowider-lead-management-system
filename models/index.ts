@@ -1,0 +1,17 @@
+import mongoose, { Schema, models, model } from 'mongoose';
+const ProviderSchema = new Schema({ name:{type:String,required:true,unique:true}, services:[String], active:{type:Boolean,default:true}, subscriptionStatus:{type:String,enum:['inactive','pending','active'],default:'inactive'}, monthlyQuota:{type:Number,default:10}, quotaMonth:{type:String,default:''}, leadsReceivedThisMonth:{type:Number,default:0} },{timestamps:true});
+const ServiceSchema = new Schema({ name:{type:String,unique:true}, mandatoryProviders:[String], rotationPool:[String], rotationCursor:{type:Number,default:0} },{timestamps:true});
+const LeadSchema = new Schema({ customerName:{type:String,required:true}, mobile:{type:String,required:true}, city:{type:String,required:true}, service:{type:String,required:true}, description:{type:String,required:true}, allocationStatus:{type:String,enum:['allocated','pending'],default:'pending'}, allocationReason:{type:String,default:''} },{timestamps:true});
+LeadSchema.index({mobile:1,service:1},{unique:true});
+const AssignmentSchema = new Schema({ lead:{type:Schema.Types.ObjectId,ref:'Lead',required:true}, provider:{type:Schema.Types.ObjectId,ref:'Provider',required:true}, receivedAt:{type:Date,default:Date.now} });
+AssignmentSchema.index({lead:1,provider:1},{unique:true});
+const PaymentSchema = new Schema({ provider:{type:Schema.Types.ObjectId,ref:'Provider',required:true}, status:{type:String,enum:['pending','success','failed'],default:'pending'}, amount:{type:Number,default:99900}, currency:{type:String,default:'INR'}, processedAt:Date },{timestamps:true});
+const PaymentEventSchema = new Schema({ eventId:{type:String,unique:true,required:true}, payment:{type:Schema.Types.ObjectId,ref:'Payment'}, status:String, signatureValid:Boolean, payload:Schema.Types.Mixed },{timestamps:true});
+const NotificationSchema = new Schema({ assignment:{type:Schema.Types.ObjectId,ref:'Assignment',required:true,unique:true}, status:{type:String,enum:['pending','sent','failed'],default:'pending'}, attempts:{type:Number,default:0}, lastError:String },{timestamps:true});
+export const Provider = models.Provider || model('Provider',ProviderSchema);
+export const Service = models.Service || model('Service',ServiceSchema);
+export const Lead = models.Lead || model('Lead',LeadSchema);
+export const Assignment = models.Assignment || model('Assignment',AssignmentSchema);
+export const Payment = models.Payment || model('Payment',PaymentSchema);
+export const PaymentEvent = models.PaymentEvent || model('PaymentEvent',PaymentEventSchema);
+export const Notification = models.Notification || model('Notification',NotificationSchema);

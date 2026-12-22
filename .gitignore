@@ -1,0 +1,11 @@
+<CodeBlock language="gitignore" editable>
+node_modules/
+.next/
+.env
+.env.local
+.env.production
+dist/
+build/
+coverage/
+.DS_Store
+</CodeBlock>
